@@ -22,8 +22,13 @@ internal static class TabGate
         private static readonly string[] CatIconKeys =
             { "material", "med", "daily", "fuel", "book", "fertilizer", "seed", "repair", "defense", "tool", "misc" };
 
+        private static TagCtx _cached;
+
+        public static void ResetCache() => _cached = null;
+
         public static TagCtx Build()
         {
+            if (_cached != null && _cached.MatTagId != 0) return _cached;
             var ctx = new TagCtx();
             try
             {
@@ -46,6 +51,7 @@ internal static class TabGate
                     }
                     ctx._food = food;
                     ctx._catTags = cats;
+                    if (ctx.MatTagId != 0) _cached = ctx;
                 }
             }
             catch { }
@@ -206,6 +212,20 @@ internal static class TabGate
             FastOne(rus, TradeType, "trade", TradeTabItemsFix.PollTrade);
         }
         catch (Exception e) { WarnOnce("fastpoll", "视图瞬帧对账异常: " + e.Message); }
+    }
+
+    internal static void PollImmediate(string pageKey)
+    {
+        if (!CabinetBasePlugin.IsActive) return;
+        try
+        {
+            var rus = CabinetCatalog.ReduxUi();
+            if (rus == null) return;
+            if (string.Equals(pageKey, "dronehub", StringComparison.OrdinalIgnoreCase)) PollDroneHub(rus);
+            else if (string.Equals(pageKey, "trade", StringComparison.OrdinalIgnoreCase)) TradeTabItemsFix.PollTrade(rus);
+            else PollAll();
+        }
+        catch (Exception e) { WarnOnce("imm:" + pageKey, "即时对账异常: " + e.Message); }
     }
 
     internal static void PollAll()

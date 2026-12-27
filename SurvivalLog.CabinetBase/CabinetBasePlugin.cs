@@ -264,8 +264,11 @@ internal sealed class CabinetBaseTicker : MonoBehaviour
                 CabinetCatalog.ResetWorldCache();
                 DrawerTabs.ResetWorldCache();
                 ItemChangeSignal.ResetWorldCache();
+                TabGate.TagCtx.ResetCache();
                 if (world != null) CabinetBasePlugin.Rerun = true;
             }
+
+            CabinetBaseUi.PumpFast();
 
             string openPage = CabinetCatalog.ActivePageCached();
             if (!string.Equals(openPage, _lastOpenPage, StringComparison.Ordinal))
@@ -284,18 +287,24 @@ internal sealed class CabinetBaseTicker : MonoBehaviour
             {
                 if (!SlowPass(true)) return;
                 CabinetBasePlugin.Rerun = false;
+                TabInjector.PollAll();
+                DrawerTabs.PollAll();
+                TradeTabs.PollImmediate();
+                ToolTablePruner.Poll();
+                TabGate.PollAll();
+                CabinetBaseUi.Tick();
             }
 
             _fastCheck += Time.unscaledDeltaTime;
             if (_fastCheck < 0.5f) return;
             _fastCheck = 0f;
 
+            CabinetBaseUi.Tick();
             TabInjector.PollAll();
             DrawerTabs.PollAll();
             TradeTabs.PollAll();
             ToolTablePruner.Poll();
             TabGate.PollAll();
-            CabinetBaseUi.Tick();
         }
         catch { }
     }

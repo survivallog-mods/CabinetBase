@@ -66,26 +66,37 @@
     return opts;
   }
 
+  function bodyZoom(doc) {
+    try {
+      var win = doc.defaultView || window;
+      if (win && win.viewportFit && typeof win.viewportFit.getZoom === 'function')
+        return win.viewportFit.getZoom() || 1;
+      var z = doc.body && doc.body.style ? parseFloat(doc.body.style.zoom) : 1;
+      return (z && z > 0) ? z : 1;
+    } catch (e) { return 1; }
+  }
+
   function placePop(doc, btn, pop) {
     try {
       var win = doc.defaultView || window;
+      var z = bodyZoom(doc);
       var vw = win.innerWidth || 1280, vh = win.innerHeight || 720;
       var r = btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 16, top: 400, right: 120, bottom: 426 };
       var below = vh - r.bottom - 10;
       var above = r.top - 10;
       var up = below < 220 && above > below;
-      var maxH = Math.max(120, Math.min(340, Math.floor(up ? above : below)));
+      var maxH = Math.max(120, Math.min(340, Math.floor((up ? above : below) / z)));
       pop.style.maxHeight = maxH + 'px';
       if (up) {
         pop.style.top = 'auto';
-        pop.style.bottom = Math.max(8, Math.round(vh - r.top + 6)) + 'px';
+        pop.style.bottom = Math.max(8, Math.round((vh - r.top + 6) / z)) + 'px';
       } else {
         pop.style.bottom = 'auto';
-        pop.style.top = Math.max(8, Math.round(r.bottom + 6)) + 'px';
+        pop.style.top = Math.max(8, Math.round((r.bottom + 6) / z)) + 'px';
       }
-      var popW = pop.offsetWidth || 156;
+      var popW = (pop.offsetWidth || 156) * z;
       var left = Math.max(8, Math.min(Math.round(r.left), Math.max(8, vw - popW - 8)));
-      pop.style.left = left + 'px';
+      pop.style.left = Math.round(left / z) + 'px';
       pop.style.right = 'auto';
     } catch (e) { }
   }
@@ -131,11 +142,11 @@
     try {
       var existing = doc.getElementById('cbFilterWrap');
       var existingPop = doc.getElementById('cbFilterPop');
-      var existingRow = doc.getElementById('cbFilterRow');
+      var paneMine = scene === 'DroneHub' ? doc.getElementById('paneMine') : null;
       if (!ctx.isOn(scene)) {
         if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
         if (existingPop && existingPop.parentNode) existingPop.parentNode.removeChild(existingPop);
-        if (existingRow && existingRow.parentNode) existingRow.parentNode.removeChild(existingRow);
+        if (paneMine && paneMine.classList) paneMine.classList.remove('cb-has-flt');
         return;
       }
 
@@ -149,20 +160,9 @@
           if (!host) { host = doc.querySelector('.cols .col'); useFloat = true; }
         }
       } else if (scene === 'DroneHub') {
-        var pane = doc.getElementById('paneMine');
-        if (pane) {
-          var row = existingRow;
-          if (!row) {
-            row = doc.createElement('div');
-            row.id = 'cbFilterRow';
-            row.className = 'cb-flt-row';
-          }
-          var hint = doc.getElementById('shiftHint');
-          if (row.parentNode !== pane) {
-            if (hint && hint.parentNode === pane) pane.insertBefore(row, hint);
-            else pane.appendChild(row);
-          }
-          host = row;
+        if (paneMine) {
+          if (paneMine.classList) paneMine.classList.add('cb-has-flt');
+          host = paneMine;
         }
       }
       if (!host) return;

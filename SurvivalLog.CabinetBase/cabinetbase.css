@@ -1,10 +1,24 @@
 /* CabinetBase 轻量页面样式（严格 .cb-* / #cb_notice 作用域，零污染官方样式） */
-.cb-flt-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 8px 14px 0;
-  flex-shrink: 0;
+#paneMine.cb-has-flt {
+  position: relative;
+}
+#paneMine.cb-has-flt #shiftHint {
+  padding: 11px 14px 0 112px;
+  text-align: right;
+  max-width: none;
+  margin: 0;
+  white-space: nowrap;
+}
+#paneMine.cb-has-flt > .cb-flt-wrap {
+  position: absolute;
+  left: 14px;
+  bottom: 9px;
+  z-index: 5;
+}
+#paneMine.cb-has-flt > .cb-flt-wrap .cb-flt-btn {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
 }
 .cb-flt-wrap {
   position: relative;

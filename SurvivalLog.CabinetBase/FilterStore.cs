@@ -12,18 +12,15 @@ internal static class FilterStore
 {
     private static string FilterPath => Path.Combine(Paths.BepInExRootPath, "cabinetbase_filter.json");
     private static Dictionary<string, string> _filters = new(StringComparer.OrdinalIgnoreCase);
-    private static DateTime _mtime;
     private static bool _loaded;
     private static readonly HashSet<string> Warned = new();
 
     internal static Dictionary<string, string> Load()
     {
+        if (_loaded) return _filters;
+        _loaded = true;
         try
         {
-            DateTime mtime = File.Exists(FilterPath) ? File.GetLastWriteTimeUtc(FilterPath) : DateTime.MinValue;
-            if (_loaded && mtime == _mtime) return _filters;
-            _mtime = mtime;
-            _loaded = true;
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             if (File.Exists(FilterPath))
             {
@@ -68,7 +65,6 @@ internal static class FilterStore
             string path = FilterPath, tmp = path + ".tmp";
             File.WriteAllText(tmp, sb.ToString());
             File.Move(tmp, path, true);
-            _mtime = File.GetLastWriteTimeUtc(path);
             CabinetBasePlugin.Log?.LogInfo($"[CabinetBase.Filter] 运行时筛选 {pageKey} -> {sel}");
         }
         catch (Exception e) { WarnOnce("save", "cabinetbase_filter.json 写入失败: " + e.Message); }

@@ -73,7 +73,7 @@ internal static class TradeTabItemsFix
                 }
             }
 
-            int containersFixed = 0;
+            bool containersRewritten = false;
             if (containers != null)
             {
                 bool needRewrite = false;
@@ -91,12 +91,13 @@ internal static class TradeTabItemsFix
                 }
                 if (needRewrite)
                 {
+                    containersRewritten = true;
                     containers.Clear();
                     foreach (var kv in TradeSeen)
                     {
                         bool want = !gate || kv.Value.Pinned || kv.Key == activeOwner
                             || TabGate.KeepByRule(kv.Key, kv.Value.FurnitureConfigId, rule, sel, ctx);
-                        if (want) { try { containers.Add(kv.Value); containersFixed++; } catch { } }
+                        if (want) { try { containers.Add(kv.Value); } catch { } }
                     }
                 }
             }
@@ -120,7 +121,12 @@ internal static class TradeTabItemsFix
                 }
             }
 
-            if (removed > 0 || containersFixed > 0)
+            if (containersRewritten && containers != null)
+            {
+                try { Ac_TradeUI_SetContainerTabs.SendAction(containers); }
+                catch (Exception ex) { WarnOnce("settabs", "交易页容器表重推失败: " + ex.Message); }
+            }
+            else if (removed > 0)
             {
                 try { Ac_TradeUI_RefreshBag.SendAction(); }
                 catch (Exception ex) { WarnOnce("refresh", "交易页刷新派发失败: " + ex.Message); }

@@ -40,6 +40,21 @@ internal static class DrawerTabs
         catch (Exception e) { WarnOnce("fastpoll", "抽屉页签瞬帧注入异常: " + e.Message); }
     }
 
+    internal static void PollImmediate(string pageKey)
+    {
+        if (!CabinetBasePlugin.IsActive) return;
+        try
+        {
+            var rus = CabinetCatalog.ReduxUi();
+            if (rus == null) return;
+            if (string.Equals(pageKey, "trade", StringComparison.OrdinalIgnoreCase) && SafeActive(rus, TradeType))
+                TryInject(rus, "trade", EnsureTrade);
+            else if (string.Equals(pageKey, "dronehub", StringComparison.OrdinalIgnoreCase) && SafeActive(rus, DroneHubType))
+                TryInject(rus, "dronehub", EnsureDroneHub);
+        }
+        catch { }
+    }
+
     internal static void PollAll()
     {
         if (!CabinetBasePlugin.IsActive) return;

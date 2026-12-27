@@ -29,6 +29,18 @@ internal static class TradeTabs
         catch (Exception e) { WarnOnce("fastpoll", "交易页柜子页签瞬帧补挂异常: " + e.Message); }
     }
 
+    internal static void PollImmediate()
+    {
+        if (!CabinetBasePlugin.IsActive) return;
+        try
+        {
+            var rus = CabinetCatalog.ReduxUi();
+            if (rus == null || !SafeActive(rus, TradeType)) return;
+            Ensure(rus, force: true);
+        }
+        catch (Exception e) { WarnOnce("imm", "交易页即时补挂异常: " + e.Message); }
+    }
+
     internal static void PollAll()
     {
         if (!CabinetBasePlugin.IsActive) return;
@@ -41,7 +53,7 @@ internal static class TradeTabs
         catch (Exception e) { WarnOnce("poll", "交易页柜子页签轮询异常: " + e.Message); }
     }
 
-    private static void Ensure(ReduxUISystem rus)
+    private static void Ensure(ReduxUISystem rus, bool force = false)
     {
         var st = rus.GetStateByUI(TradeType)?.TryCast<State_Web_TradeUI>();
         if (st == null) return;
@@ -75,7 +87,7 @@ internal static class TradeTabs
             }
             catch (Exception e) { WarnOnce("add_" + c.OwnerId, $"交易页容器补挂失败 {c.OwnerId}: {e.Message}"); }
         }
-        if (added == 0 || (DateTime.UtcNow - _lastDispatch).TotalSeconds < 0.5) return;
+        if (added == 0 || (!force && (DateTime.UtcNow - _lastDispatch).TotalSeconds < 0.5)) return;
 
         try
         {

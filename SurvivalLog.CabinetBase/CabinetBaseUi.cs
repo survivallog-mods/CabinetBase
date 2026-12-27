@@ -89,14 +89,21 @@ internal static class CabinetBaseUi
             if (payload == _lastDroneTabs) return;
             _lastDroneTabs = payload;
             _droneTabsRev++;
-            GetWebView()?.ExecuteJavaScript("window.__CABBASE_TABS__=" + payload, null);
+            GetWebView()?.ExecuteJavaScript("window.__CABBASE_TABS__=" + payload + ";window.__CABBASE__&&window.__CABBASE__.sync()", null);
         }
         catch (Exception e) { WarnOnce("dronetabs", "DroneHub 页签桥推送失败: " + e.Message); }
+    }
+
+    internal static void PumpFast()
+    {
+        if (CmdQueue.IsEmpty) return;
+        PumpCommands();
     }
 
     private static void PumpCommands()
     {
         int n = 0;
+        bool pushed = false;
         while (n < 8 && CmdQueue.TryDequeue(out var raw))
         {
             n++;
@@ -112,10 +119,19 @@ internal static class CabinetBaseUi
                     {
                         TabGate.SaveFilter(key, norm);
                         _lastMetaJson = "";
+                        if (key == "trade") TradeTabs.PollImmediate();
+                        TabGate.PollImmediate(key);
+                        DrawerTabs.PollImmediate(key);
+                        pushed = true;
                     }
                 }
             }
             catch (Exception e) { WarnOnce("cmd", "命令解析失败: " + e.Message); }
+        }
+        if (pushed && _ready)
+        {
+            var web = GetWebView();
+            if (web != null) PushMetaIfChanged(web);
         }
     }
 
