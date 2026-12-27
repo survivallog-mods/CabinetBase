@@ -1,0 +1,210 @@
+{
+  "mcSpec": 3,
+  "display": "基础·储物柜直达",
+  "summary": "家中储物柜直达制作/烹饪/饲养/酿造/交易等 12 个界面，逐场景按官方标签多选筛选（清空即恢复官方默认）。",
+  "usage": {
+    "intro": "不用来回翻箱倒柜：按每个场景勾选官方标签，只把包含所选标签的家中柜子接入该界面；清空标签即恢复官方默认。",
+    "sections": [
+      {
+        "heading": "怎么用",
+        "bullets": [
+          "勾选标签：该界面只显示包含所选官方标签的柜子（勾选「食物」含未打标签冰箱；勾选「材料」含材料架与工作台抽屉）",
+          "清空标签：该界面恢复官方默认，不额外接入柜子",
+          "安装「全局物品栏」后，老鼠笼 / 酿酒桶 / 颜料桶自动交由全局物品栏接管",
+          "无人机交易与调度机队启用标签时，界面内附带「筛选 ▾」下拉，在所选标签范围内进一步收窄"
+        ]
+      },
+      {
+        "heading": "提示",
+        "bullets": [
+          "从旧版「更好的储物系统」升级时：先装好所需新包（暂不进档）→ 在 Mod 管理中心停用或卸载旧版 → 重启游戏后再读档",
+          "旧版调整过柜子/背包高度的存档，请搭配「扩容 A·固定列宽」或「扩容 B·自由尺寸」后再读档，避免超格物品掉落"
+        ]
+      }
+    ]
+  },
+  "trees": {
+    "officialFurnitureTags": [
+      {
+        "label": "食物",
+        "value": "1001",
+        "exclusive": true,
+        "desc": "包含全部食物标签以及未打标签的冰箱",
+        "children": [
+          {
+            "label": "做到哪一步",
+            "cols": 3,
+            "children": [
+              { "value": "1002", "label": "菜品" },
+              { "value": "1003", "label": "食材" },
+              { "value": "1020", "label": "即食" }
+            ]
+          },
+          {
+            "label": "什么食物",
+            "cols": 4,
+            "children": [
+              { "value": "1021", "label": "肉类" },
+              { "value": "1022", "label": "海鲜" },
+              { "value": "1023", "label": "蛋奶" },
+              { "value": "1004", "label": "蔬果" },
+              { "value": "1024", "label": "菌菇" },
+              { "value": "1025", "label": "主食" },
+              { "value": "1008", "label": "饮品" },
+              { "value": "1026", "label": "调料" },
+              { "value": "1027", "label": "零食" },
+              { "value": "1005", "label": "猎物" }
+            ]
+          },
+          {
+            "label": "状态",
+            "cols": 3,
+            "children": [
+              { "value": "1006", "label": "需冷藏" }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "物资",
+        "cols": 4,
+        "children": [
+          { "value": "1012", "label": "材料", "desc": "同时包含材料架与工作台抽屉" },
+          { "value": "1011", "label": "工具" },
+          { "value": "1013", "label": "燃料" },
+          { "value": "1009", "label": "药品" },
+          { "value": "1010", "label": "日用品" },
+          { "value": "1007", "label": "种子" },
+          { "value": "1019", "label": "肥料" },
+          { "value": "1034", "label": "饲料" },
+          { "value": "1033", "label": "防御耗材" },
+          { "value": "1014", "label": "战斗用品" },
+          { "value": "1015", "label": "书刊" },
+          { "value": "1016", "label": "电器" },
+          { "value": "1031", "label": "装修材料" },
+          { "value": "1017", "label": "特殊" },
+          { "value": "1028", "label": "剧情道具" },
+          { "value": "1032", "label": "任务道具" },
+          { "value": "1029", "label": "收藏品" },
+          { "value": "1030", "label": "唱片" },
+          { "value": "1018", "label": "杂项" }
+        ]
+      }
+    ]
+  },
+  "groups": [
+    {
+      "title": "场景标签筛选（清空 = 恢复官方默认；勾选 = 只显示含所选标签的柜子）",
+      "items": [
+        {
+          "key": "Scene:Cooking",
+          "label": "烹饪",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：食材(1003) + 燃料(1013)"
+        },
+        {
+          "key": "Scene:Husbandry",
+          "label": "饲养（禽舍/兽笼/鼠箱/鱼池）",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：食物(1001) + 饲料(1034)"
+        },
+        {
+          "key": "Scene:RatCage",
+          "label": "老鼠笼",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：食物(1001)；装全局物品栏后自动退让"
+        },
+        {
+          "key": "Scene:BrewPanel",
+          "label": "酿酒桶",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：食物(1001)；装全局物品栏后自动退让"
+        },
+        {
+          "key": "Scene:DyePanel",
+          "label": "颜料桶",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：食物(1001)；装全局物品栏后自动退让"
+        },
+        {
+          "key": "Scene:Compressor",
+          "label": "口粮压制机",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：食物(1001)"
+        },
+        {
+          "key": "Scene:ToolTable",
+          "label": "工作台",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：材料(1012) + 工具(1011) + 燃料(1013)；同时收窄自动取料范围"
+        },
+        {
+          "key": "Scene:Shredder",
+          "label": "粉碎机",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：材料(1012) + 工具(1011)"
+        },
+        {
+          "key": "Scene:GreenhouseBuild",
+          "label": "温室工程台",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：材料(1012) + 工具(1011)"
+        },
+        {
+          "key": "Scene:HusbandryUpgrade",
+          "label": "饲养升级",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：材料(1012) + 工具(1011)"
+        },
+        {
+          "key": "Scene:Trade",
+          "label": "无人机交易",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：全部官方标签；页面内筛选下拉在所选范围内进一步收窄"
+        },
+        {
+          "key": "Scene:DroneHub",
+          "label": "调度机队",
+          "badge": "now",
+          "type": "treeSelect",
+          "treeRef": "officialFurnitureTags",
+          "emptyLabel": "官方默认",
+          "note": "默认：全部官方标签；页面内筛选下拉在所选范围内进一步收窄"
+        }
+      ]
+    }
+  ]
+}
