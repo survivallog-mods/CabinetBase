@@ -1,0 +1,85 @@
+{
+  "contractSpec": 1,
+  "verifiedGamekb": "",
+  "ignoreDrift": [
+    "hooks:GameCore.HotUpdate.ReduxUI.LogicAdapter.AddOrNotifyItem",
+    "hooks:GameCore.HotUpdate.ReduxUI.LogicAdapter.DelItem",
+    "hooks:GameCore.HotUpdate.ReduxUI.LogicAdapter.OnSyncBagItems",
+    "hooks:GameCore.HotUpdate.ReduxUI.LogicAdapter.OnRefreshAllBagViews",
+    "hooks:GameCore.HotUpdate.ReduxUI.LogicAdapter.OnGroundDockSync",
+    "hooks:GameCore.HotUpdate.Battle.Logic.ItemManager.TryQuickMoveItems",
+    "hooks:GameCore.HotUpdate.Battle.Logic.ItemManager.TryMoveBagAll",
+    "hooks:GameCore.HotUpdate.Battle.Logic.ItemManager.OnMoveBag",
+    "hooks:GameCore.HotUpdate.Battle.Logic.ItemManager.OnMoveBagByCategory",
+    "hooks:GameCore.HotUpdate.Battle.Logic.ItemManager.OnMoveBagByTag",
+    "hooks:GameCore.HotUpdate.Battle.Logic.ItemManager.OnQuickMoveItems",
+    "hooks:GameCore.HotUpdate.Battle.Logic.ItemManager.OnQuickMoveItemsWithFallback",
+    "hooks:GameCore.HotUpdate.ReduxUI.Reducer_Web_Cooking.RA_Open",
+    "hooks:GameCore.HotUpdate.ReduxUI.Reducer_Web_Husbandry.RA_Open",
+    "hooks:GameCore.HotUpdate.ReduxUI.Reducer_Web_RatCage.RA_Open",
+    "hooks:GameCore.HotUpdate.ReduxUI.Reducer_Web_Brew.RA_Open",
+    "hooks:GameCore.HotUpdate.ReduxUI.Reducer_Web_Dye.RA_Open"
+  ],
+  "hooks": [
+    { "type": "Vuplex.WebView.Internal.BaseWebView", "member": "HandleMessageEmitted", "kind": "harmony", "sig": "(string)", "why": "消费 __CABBASE__: 命令与就绪回执并感知 Root 重载" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Ac_ToolTable_RefreshBag", "member": "SendAction", "kind": "harmony", "sig": "()", "static": true, "why": "帧尾合并工作台袋刷新" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_BackpackUI", "member": "RA_UpdateItemActionMarks", "kind": "harmony", "why": "关页跳过背包动作标记重算" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_TradeUI", "member": "RebuildBagTabs", "kind": "harmony", "why": "筛选收窄页签后补回货舱已选物品所属柜 TabItems" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_HusbandryUpgrade", "member": "RA_Open", "kind": "harmony", "why": "开页前按场景标签预筛饲养升级柜子名单" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Cooking", "member": "RA_Open", "kind": "harmony", "why": "烹饪开页按场景标签预注入柜子页签" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Husbandry", "member": "RA_Open", "kind": "harmony", "why": "饲养开页按场景标签预注入柜子页签" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_RatCage", "member": "RA_Open", "kind": "harmony", "why": "老鼠笼开页按场景标签预注入柜子页签" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Brew", "member": "RA_Open", "kind": "harmony", "why": "酿酒桶开页按场景标签预注入柜子页签" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Dye", "member": "RA_Open", "kind": "harmony", "why": "颜料桶开页按场景标签预注入柜子页签" },
+    { "type": "GameCore.HotUpdate.ReduxUI.LogicAdapter", "member": "AddOrNotifyItem", "kind": "harmony", "why": "物品变化信号(3002)与搬运窗静默" },
+    { "type": "GameCore.HotUpdate.ReduxUI.LogicAdapter", "member": "DelItem", "kind": "harmony", "why": "物品变化信号(3005)与搬运窗静默" },
+    { "type": "GameCore.HotUpdate.ReduxUI.LogicAdapter", "member": "OnSyncBagItems", "kind": "harmony", "why": "物品变化信号(3031)与搬运窗静默" },
+    { "type": "GameCore.HotUpdate.ReduxUI.LogicAdapter", "member": "OnRefreshAllBagViews", "kind": "harmony", "why": "物品变化信号(3027)与搬运窗静默" },
+    { "type": "GameCore.HotUpdate.ReduxUI.LogicAdapter", "member": "OnGroundDockSync", "kind": "harmony", "why": "脚边同步信号(21015)与搬运窗静默" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.ItemManager", "member": "TryQuickMoveItems", "kind": "harmony", "why": "批量搬运静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.ItemManager", "member": "TryMoveBagAll", "kind": "harmony", "why": "整包搬运静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.ItemManager", "member": "OnMoveBag", "kind": "harmony", "why": "包搬运静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.ItemManager", "member": "OnMoveBagByCategory", "kind": "harmony", "why": "按分类搬运静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.ItemManager", "member": "OnMoveBagByTag", "kind": "harmony", "why": "按标签搬运静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.ItemManager", "member": "OnQuickMoveItems", "kind": "harmony", "why": "快速搬运静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.ItemManager", "member": "OnQuickMoveItemsWithFallback", "kind": "harmony", "why": "带回退快速搬运静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.DropItemManager", "member": "OnRequestPickAll", "kind": "harmony", "why": "批量全拾静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.DropItemManager", "member": "OnGroundDockPick", "kind": "harmony", "why": "脚边批拾静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.DropItemManager", "member": "OnGroundDockPickTo", "kind": "harmony", "why": "脚边拖入指定包静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.DropItemManager", "member": "DropAllFromBag", "kind": "harmony", "why": "全部丢弃静默窗入口" },
+    { "type": "GameCore.HotUpdate.Battle.Logic.DropItemManager", "member": "DropItemFromBag", "kind": "harmony", "why": "单件丢弃全重载静默窗入口" }
+  ],
+  "events": [
+    { "kind": "redux", "name": "Ac_DroneHub_RefreshBag" },
+    { "kind": "redux", "name": "Ac_HusbandryUpgrade_Open" },
+    { "kind": "redux", "name": "Ac_ToolTable_RefreshBag" },
+    { "kind": "redux", "name": "Ac_TradeUI_RefreshBag" },
+    { "kind": "redux", "name": "Ac_TradeUI_SetContainerTabs" },
+    { "kind": "webviewBridge", "name": "__CABBASE__:", "why": "前端筛选命令与就绪回执通道" }
+  ],
+  "typeWatch": [
+    { "pattern": ".*Component$", "why": "StorageGate 按家具组件白/黑名单判柜子，新增组件需归类" }
+  ],
+  "tables": [
+    { "table": "Config_FurnitureTag", "cols": ["ID", "TagName", "TagName_Local", "Dim", "IconKey", "Color"], "watch": ["schema", "newRows"], "invariant": "标签 Dim 1..4 归食物域，IconKey 映射筛选下拉选项" }
+  ],
+  "enums": [
+    { "type": "GameCore.HotUpdate.FurnitureTagRules", "used": [1001, 1012], "watchNew": true, "why": "SceneTagMatcher 依赖 TagAllFood/TagMaterial 与全官方标签清单" }
+  ],
+  "webui": {
+    "pages": [
+      { "dir": "Root", "mode": "inject", "anchors": ["id=\"iframe-container\""], "risk": "遍历 #iframe-container iframe 挂载多页筛选与滚动跟随" },
+      { "dir": "TradeUI", "mode": "inject", "anchors": [".cols", ".col-head", ".col-title", ".bag-toolbar", ".bag-tabs", ".bag-tab"], "risk": "挂载标签筛选下拉与零命中空页签守卫" },
+      { "dir": "DroneHub", "mode": "inject", "anchors": ["id=\"paneMine\"", "id=\"bagTabs\"", "id=\"bagTabPinned\"", "id=\"bagTitleBar\"", "id=\"shiftHint\""], "globals": ["renderBagTabs(0)", "createTabEl(2)", "syncBagTitle(0)"], "vueState": ["State.bagTabs", "State.bagOwnerId"], "risk": "直写 State.bagTabs 并调 renderBagTabs 同步筛选页签" },
+      { "dir": "Compressor", "mode": "inject", "anchors": [".left-tabs", "id=\"tabs\"", "left-tabs-scroll", ".left-tab"], "globals": ["renderTabs(0)", "updateTabScrollButtons(0)"], "risk": "包装 renderTabs 将背包页签钉首位" },
+      { "dir": "MainUI", "mode": "inject", "risk": "主菜单挂载旧版冲突与扩容提醒横幅" }
+    ]
+  },
+  "chains": [
+    "CabinetCatalog.RebuildConfigIds -> ToolCabinetConfig.CraftSourceFurnitureIds -> 制作/交易/调度白名单直达",
+    "Reducer_Web_{Cooking,Husbandry,RatCage,Brew,Dye,HusbandryUpgrade}.RA_Open -> TabInjector/TabGate -> 按场景标签注入与过滤页签",
+    "MoveNotifyCoalescer(ItemManager/DropItemManager) -> 静默 LogicAdapter 逐件通知 -> SyncBothBags + PushGroundDock",
+    "LogicAdapter(3002/3005/3031/3027/21015) -> ItemChangeSignal -> CabinetApi 环形脏账本",
+    "BaseWebView.HandleMessageEmitted(__CABBASE__:) -> CabinetBaseUi -> TradeUI/DroneHub 筛选与页签桥"
+  ]
+}
