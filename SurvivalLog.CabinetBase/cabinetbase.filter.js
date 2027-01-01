@@ -176,6 +176,9 @@
         pop.setAttribute('data-interactive', '');
         pop.hidden = true;
         doc.body.appendChild(pop);
+        pop.addEventListener('mousedown', function (e) {
+          e.stopPropagation();
+        });
         pop.addEventListener('click', function (e) {
           var item = e.target && e.target.closest ? e.target.closest('.cb-flt-item') : null;
           if (!item) return;
@@ -202,6 +205,15 @@
         });
         if (!doc.__cbFltOutside) {
           doc.__cbFltOutside = true;
+          doc.addEventListener('mousedown', function (e) {
+            var w0 = doc.getElementById('cbFilterWrap');
+            var p0 = doc.getElementById('cbFilterPop');
+            if (!p0 || p0.hidden) return;
+            if ((w0 && w0.contains(e.target)) || p0.contains(e.target)) return;
+            closePop(doc);
+            var el = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
+            if (!el || !el.closest || !el.closest('.trade')) e.stopPropagation();
+          });
           doc.addEventListener('click', function (e) {
             var w0 = doc.getElementById('cbFilterWrap');
             var p0 = doc.getElementById('cbFilterPop');
