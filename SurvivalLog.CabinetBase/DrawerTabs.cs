@@ -130,7 +130,8 @@ internal static class DrawerTabs
     {
         try
         {
-            var tabs = rus.GetStateByUI(TradeType)?.TryCast<State_Web_TradeUI>()?.BagTabs;
+            var st = rus.GetStateByUI(TradeType)?.TryCast<State_Web_TradeUI>();
+            var tabs = st?.BagTabs;
             if (tabs == null || tabs.Count == 0) return;
             for (int i = 0; i < tabs.Count; i++)
                 try { if (tabs[i] != null && tabs[i].owner == owner) return; } catch { }
@@ -140,6 +141,7 @@ internal static class DrawerTabs
                 owner = owner, name = DrawerName, fridge = false, player = false,
                 cols = cols, rows = rows, rack = false, rackCfg = 0, pin = false,
             });
+            TabSizeSync.SyncTrade(st);
             TabInjector.Repush(rus, TradeType);
         }
         catch (Exception e) { WarnOnce("trade", "交易页抽屉注入异常: " + e.Message); }
@@ -149,7 +151,8 @@ internal static class DrawerTabs
     {
         try
         {
-            var tabs = rus.GetStateByUI(ShredderType)?.TryCast<State_Web_Shredder>()?.CartTabs;
+            var st = rus.GetStateByUI(ShredderType)?.TryCast<State_Web_Shredder>();
+            var tabs = st?.CartTabs;
             if (tabs == null || tabs.Count == 0) return;
             for (int i = 0; i < tabs.Count; i++)
                 try { if (tabs[i] != null && (tabs[i].OwnerId?.Value ?? 0) == owner) return; } catch { }
@@ -162,6 +165,9 @@ internal static class DrawerTabs
                 IsRack = new R3.ReactiveProperty<bool>(false),
                 FurnitureConfigId = 0,
             });
+            TabSizeSync.SyncTabs(st.CartMaxCols, st.CartMaxRows,
+                st.CartCols?.Value ?? 0, st.CartRows?.Value ?? 0, st.CartIsRack?.Value ?? false,
+                tabs, t => t?.OwnerId?.Value ?? 0, t => t?.IsRack?.Value ?? false);
             TabInjector.Repush(rus, ShredderType);
         }
         catch (Exception e) { WarnOnce("shredder", "粉碎机抽屉注入异常: " + e.Message); }
@@ -171,7 +177,8 @@ internal static class DrawerTabs
     {
         try
         {
-            var tabs = rus.GetStateByUI(DroneHubType)?.TryCast<State_Web_DroneHub>()?.BagTabs;
+            var st = rus.GetStateByUI(DroneHubType)?.TryCast<State_Web_DroneHub>();
+            var tabs = st?.BagTabs;
             if (tabs == null || tabs.Count == 0) return;
             for (int i = 0; i < tabs.Count; i++)
                 try { if (tabs[i] != null && (tabs[i].OwnerId?.Value ?? 0) == owner) return; } catch { }
@@ -182,6 +189,9 @@ internal static class DrawerTabs
                 Name = new R3.ReactiveProperty<string>(DrawerName),
                 Locked = new R3.ReactiveProperty<bool>(false),
             });
+            TabSizeSync.SyncTabs(st.BagMaxCols, st.BagMaxRows,
+                st.BagCols?.Value ?? 0, st.BagRows?.Value ?? 0, st.BagIsRack?.Value ?? false,
+                tabs, t => t?.OwnerId?.Value ?? 0);
             TabInjector.Repush(rus, DroneHubType);
         }
         catch (Exception e) { WarnOnce("dronehub", "调度机队抽屉注入异常: " + e.Message); }

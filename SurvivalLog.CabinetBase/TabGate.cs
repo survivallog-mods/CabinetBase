@@ -157,44 +157,85 @@ internal static class TabGate
         try
         {
             var h = new HarmonyLib.Harmony("com.local.survivallog.cabinetbase.tabgateopen");
-            var m = HarmonyLib.AccessTools.Method(typeof(Reducer_Web_HusbandryUpgrade), "RA_Open");
-            if (m != null)
-            {
-                h.Patch(m, prefix: new HarmonyLib.HarmonyMethod(typeof(TabGate), nameof(OnHusbandryUpgradeOpenPrefix)));
-                _openHooksInstalled = true;
-                CabinetBasePlugin.Log?.LogInfo("[CabinetBase.TabGate] 饲养升级开页预筛钩已挂");
-            }
+            int patched = 0;
+            patched += PatchOpenPrefix(h, typeof(Reducer_Web_HusbandryUpgrade), nameof(OnHusbandryUpgradeOpenPrefix));
+            patched += PatchOpenPrefix(h, typeof(Reducer_Web_Shredder), nameof(OnShredderOpenPrefix));
+            patched += PatchOpenPrefix(h, typeof(Reducer_Web_GreenhouseBuild), nameof(OnGreenhouseBuildOpenPrefix));
+            patched += PatchOpenPrefix(h, typeof(Reducer_Web_Compressor), nameof(OnCompressorOpenPrefix));
+            _openHooksInstalled = patched > 0;
+            CabinetBasePlugin.Log?.LogInfo($"[CabinetBase.TabGate] 开页预筛钩已挂 {patched}/4（HusbandryUpgrade/Shredder/GreenhouseBuild/Compressor）");
         }
-        catch (Exception e) { WarnOnce("openhook:hu", "饲养升级开页预筛钩安装失败: " + e.Message); }
+        catch (Exception e) { WarnOnce("openhook:gate", "开页预筛钩安装失败: " + e.Message); }
+    }
+
+    private static int PatchOpenPrefix(HarmonyLib.Harmony h, Type reducerType, string prefixName)
+    {
+        try
+        {
+            var m = HarmonyLib.AccessTools.Method(reducerType, "RA_Open");
+            if (m == null) return 0;
+            h.Patch(m, prefix: new HarmonyLib.HarmonyMethod(typeof(TabGate), prefixName));
+            return 1;
+        }
+        catch (Exception e)
+        {
+            WarnOnce("openhook:" + reducerType.Name, reducerType.Name + ".RA_Open 预筛挂载失败: " + e.Message);
+            return 0;
+        }
+    }
+
+    private static void FilterOpenBagList(string sceneKey,
+        Il2CppSystem.Collections.Generic.List<Data_Bag> bags,
+        Il2CppSystem.Collections.Generic.List<int> cfgIds,
+        Il2CppSystem.Collections.Generic.List<bool> locked = null)
+    {
+        if (!CabinetBasePlugin.IsActive || bags == null || bags.Count == 0) return;
+        var rule = SceneRuleOf(sceneKey);
+        if (rule.IsOfficialDefault && !CraftSourceInjector.HasAdded) return;
+        if (CabinetCatalog.NeedsRefresh()) CabinetCatalog.RefreshHomeInstances();
+        var ctx = rule.IsOfficialDefault ? null : TagCtx.Build();
+        for (int i = bags.Count - 1; i >= 0; i--)
+        {
+            long ownerId = 0; try { ownerId = bags[i]?.OwnerId ?? 0; } catch { }
+            int cfgId = 0;
+            if (cfgIds != null && i < cfgIds.Count) try { cfgId = cfgIds[i]; } catch { }
+            if (ownerId == 0 || KeepByRule(ownerId, cfgId, rule, null, ctx)) continue;
+            try
+            {
+                bags.RemoveAt(i);
+                if (cfgIds != null && i < cfgIds.Count) cfgIds.RemoveAt(i);
+                if (locked != null && i < locked.Count) locked.RemoveAt(i);
+            }
+            catch { }
+        }
     }
 
     private static void OnHusbandryUpgradeOpenPrefix(Ac_HusbandryUpgrade_Open __0)
     {
+        try { FilterOpenBagList("HusbandryUpgrade", __0?.CabinetBags, __0?.CabinetConfigIds); }
+        catch (Exception e) { WarnOnce("openhook:hu:run", "饲养升级开页预筛异常: " + e.Message); }
+    }
+
+    private static void OnShredderOpenPrefix(Ac_Shredder_Open __0)
+    {
+        try { FilterOpenBagList("Shredder", __0?.CabinetBags, __0?.CabinetConfigIds); }
+        catch (Exception e) { WarnOnce("openhook:sh:run", "粉碎机开页预筛异常: " + e.Message); }
+    }
+
+    private static void OnGreenhouseBuildOpenPrefix(Ac_GreenhouseBuild_Open __0)
+    {
+        try { FilterOpenBagList("GreenhouseBuild", __0?.CabinetBags, __0?.CabinetConfigIds); }
+        catch (Exception e) { WarnOnce("openhook:gh:run", "温室开页预筛异常: " + e.Message); }
+    }
+
+    private static void OnCompressorOpenPrefix(Ac_Compressor_Open __0)
+    {
         try
         {
-            if (!CabinetBasePlugin.IsActive) return;
-            var rule = SceneRuleOf("HusbandryUpgrade");
-            if (rule.IsOfficialDefault && !CraftSourceInjector.HasAdded) return;
-            var bags = __0?.CabinetBags;
-            if (bags == null || bags.Count == 0) return;
-            var cfgIds = __0.CabinetConfigIds;
-            if (CabinetCatalog.NeedsRefresh()) CabinetCatalog.RefreshHomeInstances();
-            var ctx = rule.IsOfficialDefault ? null : TagCtx.Build();
-            for (int i = bags.Count - 1; i >= 0; i--)
-            {
-                long ownerId = 0; try { ownerId = bags[i]?.OwnerId ?? 0; } catch { }
-                int cfgId = 0;
-                if (cfgIds != null && i < cfgIds.Count) try { cfgId = cfgIds[i]; } catch { }
-                if (ownerId == 0 || KeepByRule(ownerId, cfgId, rule, null, ctx)) continue;
-                try
-                {
-                    bags.RemoveAt(i);
-                    if (cfgIds != null && i < cfgIds.Count) cfgIds.RemoveAt(i);
-                }
-                catch { }
-            }
+            FilterOpenBagList("Compressor", __0?.CabinetBags, __0?.CabinetConfigIds);
+            FilterOpenBagList("Compressor", __0?.FridgeBags, __0?.FridgeConfigIds, __0?.FridgeLocked);
         }
-        catch (Exception e) { WarnOnce("openhook:hu:run", "饲养升级开页预筛异常: " + e.Message); }
+        catch (Exception e) { WarnOnce("openhook:cp:run", "压制机开页预筛异常: " + e.Message); }
     }
 
     internal static void FastPoll()
@@ -308,6 +349,9 @@ internal static class TabGate
 
             if (removed > 0 || added > 0)
             {
+                TabSizeSync.SyncTabs(st.BagMaxCols, st.BagMaxRows,
+                    st.BagCols?.Value ?? 0, st.BagRows?.Value ?? 0, st.BagIsRack?.Value ?? false,
+                    tabs, t => t?.OwnerId?.Value ?? 0);
                 CabinetBaseUi.PushDroneTabs(tabs);
                 try { Ac_DroneHub_RefreshBag.SendAction(); } catch { }
             }
@@ -318,6 +362,8 @@ internal static class TabGate
     private static void ReconcileCart<T>(ReduxUISystem rus, Il2CppSystem.Type uiType,
         ObservableCollections.ObservableList<T> tabs, string sceneKey,
         Func<T, long> ownerOf, Func<T, int> cfgIdOf, Action<T, int> setIndex, Func<int> getActive, Action<int> setActive,
+        R3.ReactiveProperty<int> maxCols, R3.ReactiveProperty<int> maxRows,
+        int curCols, int curRows, bool curIsRack, Func<T, bool> isRackOf = null,
         bool checkDrawer = false)
     {
         var rule = SceneRuleOf(sceneKey);
@@ -354,6 +400,7 @@ internal static class TabGate
                 }
             }
         }
+        TabSizeSync.SyncTabs(maxCols, maxRows, curCols, curRows, curIsRack, tabs, ownerOf, isRackOf);
         TabInjector.Repush(rus, uiType);
     }
 
@@ -366,7 +413,10 @@ internal static class TabGate
         ReconcileCart(rus, ShredderType, tabs, "Shredder",
             t => t?.OwnerId?.Value ?? 0, t => t?.FurnitureConfigId ?? 0,
             (t, i) => { if (t != null) t.Index = i; },
-            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; }, checkDrawer: true);
+            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; },
+            st.CartMaxCols, st.CartMaxRows,
+            st.CartCols?.Value ?? 0, st.CartRows?.Value ?? 0, st.CartIsRack?.Value ?? false,
+            t => t?.IsRack?.Value ?? false, checkDrawer: true);
     }
 
     private static void PollCompressor(ReduxUISystem rus)
@@ -378,7 +428,9 @@ internal static class TabGate
         ReconcileCart(rus, CompressorType, tabs, "Compressor",
             t => t?.OwnerId?.Value ?? 0, null,
             (t, i) => { if (t != null) t.Index = i; },
-            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; });
+            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; },
+            st.CartMaxCols, st.CartMaxRows,
+            st.CartCols?.Value ?? 0, st.CartRows?.Value ?? 0, false);
     }
 
     private static void PollGreenhouse(ReduxUISystem rus)
@@ -388,9 +440,12 @@ internal static class TabGate
         var tabs = st?.CartTabs;
         if (tabs == null || tabs.Count == 0) return;
         ReconcileCart(rus, GreenhouseType, tabs, "GreenhouseBuild",
-            t => t?.OwnerId?.Value ?? 0, null,
+            t => t?.OwnerId?.Value ?? 0, t => t?.FurnitureConfigId ?? 0,
             (t, i) => { if (t != null) t.Index = i; },
-            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; });
+            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; },
+            st.CartMaxCols, st.CartMaxRows,
+            st.CartCols?.Value ?? 0, st.CartRows?.Value ?? 0, st.CartIsRack?.Value ?? false,
+            t => t?.IsRack?.Value ?? false);
     }
 
     private static void PollHusbandryUpgrade(ReduxUISystem rus)
@@ -400,9 +455,12 @@ internal static class TabGate
         var tabs = st?.CartTabs;
         if (tabs == null || tabs.Count == 0) return;
         ReconcileCart(rus, HusbandryUpgradeType, tabs, "HusbandryUpgrade",
-            t => t?.OwnerId?.Value ?? 0, null,
+            t => t?.OwnerId?.Value ?? 0, t => t?.FurnitureConfigId ?? 0,
             (t, i) => { if (t != null) t.Index = i; },
-            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; });
+            () => st.ActiveTab?.Value ?? 0, v => { st.ActiveTab.Value = v; },
+            st.CartMaxCols, st.CartMaxRows,
+            st.CartCols?.Value ?? 0, st.CartRows?.Value ?? 0, st.CartIsRack?.Value ?? false,
+            t => t?.IsRack?.Value ?? false);
     }
 
     private static long SafeOwner<T>(T item, Func<T, long> ownerOf)

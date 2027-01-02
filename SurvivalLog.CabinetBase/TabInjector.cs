@@ -192,7 +192,8 @@ internal static class TabInjector
     {
         var tabs = st?.BagTabs;
         long active = 0; try { active = st?.BagOwnerId?.Value ?? 0; } catch { }
-        InjectBagTabs("烹饪", "cooking", "Cooking", CookingType, tabs, t => t?.OwnerId?.Value ?? 0, active, rus, allowRepush,
+        InjectBagTabs("烹饪", "cooking", "Cooking", CookingType, tabs, t => t?.OwnerId?.Value ?? 0, active,
+            st?.BagMaxCols, st?.BagMaxRows, st?.BagCols?.Value ?? 0, st?.BagRows?.Value ?? 0, rus, allowRepush,
             (ownerId, name, index) =>
             {
                 tabs.Add(new Data_Web_Cooking_BagTab
@@ -218,7 +219,8 @@ internal static class TabInjector
     {
         var tabs = st?.BagTabs;
         long active = 0; try { active = st?.BagOwnerId?.Value ?? 0; } catch { }
-        InjectBagTabs("饲养", "husbandry", "Husbandry", HusbandryType, tabs, t => t?.OwnerId?.Value ?? 0, active, rus, allowRepush,
+        InjectBagTabs("饲养", "husbandry", "Husbandry", HusbandryType, tabs, t => t?.OwnerId?.Value ?? 0, active,
+            st?.BagMaxCols, st?.BagMaxRows, st?.BagCols?.Value ?? 0, st?.BagRows?.Value ?? 0, rus, allowRepush,
             (ownerId, name, index) =>
             {
                 tabs.Add(new Data_Web_Husbandry_BagTab
@@ -242,7 +244,8 @@ internal static class TabInjector
     {
         var tabs = st?.BagTabs;
         long active = 0; try { active = st?.BagOwnerId?.Value ?? 0; } catch { }
-        InjectBagTabs("老鼠笼", "ratcage", "RatCage", RatCageType, tabs, t => t?.OwnerId?.Value ?? 0, active, rus, allowRepush,
+        InjectBagTabs("老鼠笼", "ratcage", "RatCage", RatCageType, tabs, t => t?.OwnerId?.Value ?? 0, active,
+            st?.BagMaxCols, st?.BagMaxRows, st?.BagCols?.Value ?? 0, st?.BagRows?.Value ?? 0, rus, allowRepush,
             (ownerId, name, index) =>
             {
                 tabs.Add(new Data_Web_RatCage_BagTab
@@ -266,7 +269,8 @@ internal static class TabInjector
     {
         var tabs = st?.BagTabs;
         long active = 0; try { active = st?.BagOwnerId?.Value ?? 0; } catch { }
-        InjectBagTabs("酿酒桶", "brew", "BrewPanel", BrewType, tabs, t => t?.OwnerId?.Value ?? 0, active, rus, allowRepush,
+        InjectBagTabs("酿酒桶", "brew", "BrewPanel", BrewType, tabs, t => t?.OwnerId?.Value ?? 0, active,
+            st?.BagMaxCols, st?.BagMaxRows, st?.BagCols?.Value ?? 0, st?.BagRows?.Value ?? 0, rus, allowRepush,
             (ownerId, name, index) =>
             {
                 tabs.Add(new Data_Web_Brew_BagTab
@@ -290,7 +294,8 @@ internal static class TabInjector
     {
         var tabs = st?.BagTabs;
         long active = 0; try { active = st?.BagOwnerId?.Value ?? 0; } catch { }
-        InjectBagTabs("颜料桶", "dye", "DyePanel", DyeType, tabs, t => t?.OwnerId?.Value ?? 0, active, rus, allowRepush,
+        InjectBagTabs("颜料桶", "dye", "DyePanel", DyeType, tabs, t => t?.OwnerId?.Value ?? 0, active,
+            null, null, 0, 0, rus, allowRepush,
             (ownerId, name, index) =>
             {
                 tabs.Add(new Data_Web_Dye_BagTab
@@ -324,6 +329,8 @@ internal static class TabInjector
             if (removed > 0)
             {
                 for (int i = 0; i < tabs.Count; i++) { try { tabs[i].Index = i; } catch { } }
+                TabSizeSync.SyncTabs(st.CartMaxCols, st.CartMaxRows,
+                    st.CartCols?.Value ?? 0, st.CartRows?.Value ?? 0, false, tabs, t => t?.OwnerId?.Value ?? 0);
                 Repush(rus, CompressorType);
             }
             return;
@@ -346,14 +353,17 @@ internal static class TabInjector
         if (added > 0)
         {
             for (int i = 0; i < tabs.Count; i++) { try { tabs[i].Index = i; } catch { } }
+            TabSizeSync.SyncTabs(st.CartMaxCols, st.CartMaxRows,
+                st.CartCols?.Value ?? 0, st.CartRows?.Value ?? 0, false, tabs, t => t?.OwnerId?.Value ?? 0);
             Repush(rus, CompressorType);
         }
     }
 
     private static void InjectBagTabs<T>(string uiName, string sessionKey, string sceneKey,
         Il2CppSystem.Type uiType, ObservableCollections.ObservableList<T> tabs,
-        Func<T, long> ownerOf, long activeOwner, ReduxUISystem rus, bool allowRepush,
-        Action<long, string, int> create)
+        Func<T, long> ownerOf, long activeOwner,
+        R3.ReactiveProperty<int> maxCols, R3.ReactiveProperty<int> maxRows, int curCols, int curRows,
+        ReduxUISystem rus, bool allowRepush, Action<long, string, int> create)
     {
         var s = Session(sessionKey);
         if (!s.WasActive)
@@ -370,7 +380,11 @@ internal static class TabInjector
         {
             if (s.Injected.Count == 0) return;
             int removedDef = RemoveSessionInjected(tabs, ownerOf, activeOwner, s);
-            if (allowRepush && rus != null && removedDef > 0) Repush(rus, uiType);
+            if (removedDef > 0)
+            {
+                TabSizeSync.SyncTabs(maxCols, maxRows, curCols, curRows, false, tabs, ownerOf);
+                if (allowRepush && rus != null) Repush(rus, uiType);
+            }
             return;
         }
 
@@ -380,7 +394,11 @@ internal static class TabInjector
         var removedOwners = new HashSet<long>();
         int removed = TabGate.RemoveUndesired(tabs, ownerOf, activeOwner, rule, null, ctx, removedOwners);
         foreach (var o in removedOwners) s.Injected.Remove(o);
-        if (allowRepush && rus != null && (added > 0 || removed > 0)) Repush(rus, uiType);
+        if (added > 0 || removed > 0)
+        {
+            TabSizeSync.SyncTabs(maxCols, maxRows, curCols, curRows, false, tabs, ownerOf);
+            if (allowRepush && rus != null) Repush(rus, uiType);
+        }
     }
 
     private static int RemoveSessionInjected<T>(ObservableCollections.ObservableList<T> tabs,

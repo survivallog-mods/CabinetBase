@@ -143,6 +143,11 @@ internal static class ToolTablePruner
         _lastSig = sig;
         if (removed > 0 || added > 0)
         {
+            TabSizeSync.SyncTabs(st.BagMaxCols, st.BagMaxRows,
+                st.BagCols?.Value ?? 0, st.BagRows?.Value ?? 0,
+                TabSizeSync.IsRackOwner(st.BagOwnerId?.Value ?? 0),
+                tabs, t => t?.OwnerId?.Value ?? 0, t => t?.IsRack?.Value ?? false,
+                st.PlayerBagOwnerId, st.DrawerOwnerId?.Value ?? 0);
             try { Ac_ToolTable_RefreshBag.SendAction(); } catch { }
             TabInjector.Repush(rus, TtType);
         }

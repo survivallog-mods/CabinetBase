@@ -26,6 +26,9 @@
     { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_BackpackUI", "member": "RA_UpdateItemActionMarks", "kind": "harmony", "why": "关页跳过背包动作标记重算" },
     { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_TradeUI", "member": "RebuildBagTabs", "kind": "harmony", "why": "筛选收窄页签后补回货舱已选物品所属柜 TabItems" },
     { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_HusbandryUpgrade", "member": "RA_Open", "kind": "harmony", "why": "开页前按场景标签预筛饲养升级柜子名单" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Shredder", "member": "RA_Open", "kind": "harmony", "why": "开页前按场景标签预筛粉碎机柜子名单" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_GreenhouseBuild", "member": "RA_Open", "kind": "harmony", "why": "开页前按场景标签预筛温室工程台柜子名单" },
+    { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Compressor", "member": "RA_Open", "kind": "harmony", "why": "开页前按场景标签预筛口粮压制机柜子与冰箱名单" },
     { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Cooking", "member": "RA_Open", "kind": "harmony", "why": "烹饪开页按场景标签预注入柜子页签" },
     { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_Husbandry", "member": "RA_Open", "kind": "harmony", "why": "饲养开页按场景标签预注入柜子页签" },
     { "type": "GameCore.HotUpdate.ReduxUI.Reducer_Web_RatCage", "member": "RA_Open", "kind": "harmony", "why": "老鼠笼开页按场景标签预注入柜子页签" },
@@ -50,8 +53,11 @@
     { "type": "GameCore.HotUpdate.Battle.Logic.DropItemManager", "member": "DropItemFromBag", "kind": "harmony", "why": "单件丢弃全重载静默窗入口" }
   ],
   "events": [
+    { "kind": "redux", "name": "Ac_Compressor_Open" },
     { "kind": "redux", "name": "Ac_DroneHub_RefreshBag" },
+    { "kind": "redux", "name": "Ac_GreenhouseBuild_Open" },
     { "kind": "redux", "name": "Ac_HusbandryUpgrade_Open" },
+    { "kind": "redux", "name": "Ac_Shredder_Open" },
     { "kind": "redux", "name": "Ac_ToolTable_RefreshBag" },
     { "kind": "redux", "name": "Ac_TradeUI_RefreshBag" },
     { "kind": "redux", "name": "Ac_TradeUI_SetContainerTabs" },
@@ -77,7 +83,7 @@
   },
   "chains": [
     "CabinetCatalog.RebuildConfigIds -> ToolCabinetConfig.CraftSourceFurnitureIds -> 制作/交易/调度白名单直达",
-    "Reducer_Web_{Cooking,Husbandry,RatCage,Brew,Dye,HusbandryUpgrade}.RA_Open -> TabInjector/TabGate -> 按场景标签注入与过滤页签",
+    "Reducer_Web_{Cooking,Husbandry,RatCage,Brew,Dye,HusbandryUpgrade,Shredder,GreenhouseBuild,Compressor}.RA_Open -> TabInjector/TabGate/TabSizeSync -> 按场景标签预筛/注入页签并同步最大格尺寸",
     "MoveNotifyCoalescer(ItemManager/DropItemManager) -> 静默 LogicAdapter 逐件通知 -> SyncBothBags + PushGroundDock",
     "LogicAdapter(3002/3005/3031/3027/21015) -> ItemChangeSignal -> CabinetApi 环形脏账本",
     "BaseWebView.HandleMessageEmitted(__CABBASE__:) -> CabinetBaseUi -> TradeUI/DroneHub 筛选与页签桥"
