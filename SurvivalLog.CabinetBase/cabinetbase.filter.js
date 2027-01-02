@@ -66,33 +66,55 @@
     return opts;
   }
 
+  function parseZoom(raw) {
+    if (!raw) return 1;
+    var s = String(raw).trim();
+    var v = parseFloat(s);
+    if (!v || v <= 0) return 1;
+    return s.charAt(s.length - 1) === '%' ? v / 100 : v;
+  }
+
   function bodyZoom(doc) {
     try {
       var win = doc.defaultView || window;
       if (win && win.viewportFit && typeof win.viewportFit.getZoom === 'function')
         return win.viewportFit.getZoom() || 1;
-      var z = doc.body && doc.body.style ? parseFloat(doc.body.style.zoom) : 1;
-      return (z && z > 0) ? z : 1;
+      return doc.body && doc.body.style ? parseZoom(doc.body.style.zoom) : 1;
     } catch (e) { return 1; }
+  }
+
+  function ancestorZoom(doc, el) {
+    var z = 1;
+    try {
+      for (var n = el; n && n !== doc.body && n !== doc.documentElement; n = n.parentElement) {
+        if (n.style && n.style.zoom) z *= parseZoom(n.style.zoom);
+      }
+    } catch (e) { }
+    return z;
   }
 
   function placePop(doc, btn, pop) {
     try {
       var win = doc.defaultView || window;
-      var z = bodyZoom(doc);
-      var vw = win.innerWidth || 1280, vh = win.innerHeight || 720;
+      var bz = bodyZoom(doc);
+      var az = ancestorZoom(doc, btn);
+      pop.style.zoom = Math.abs(az - 1) > 1e-4 ? String(az) : '';
+      var z = bz * az;
+      var de = doc.documentElement;
+      var vw = (de && de.clientWidth) || win.innerWidth || 1280;
+      var vh = (de && de.clientHeight) || win.innerHeight || 720;
       var r = btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 16, top: 400, right: 120, bottom: 426 };
       var below = vh - r.bottom - 10;
       var above = r.top - 10;
-      var up = below < 220 && above > below;
+      var up = below < 220 * z && above > below;
       var maxH = Math.max(120, Math.min(340, Math.floor((up ? above : below) / z)));
       pop.style.maxHeight = maxH + 'px';
       if (up) {
         pop.style.top = 'auto';
-        pop.style.bottom = Math.max(8, Math.round((vh - r.top + 6) / z)) + 'px';
+        pop.style.bottom = Math.max(8, Math.round((vh - r.top) / z + 6)) + 'px';
       } else {
         pop.style.bottom = 'auto';
-        pop.style.top = Math.max(8, Math.round((r.bottom + 6) / z)) + 'px';
+        pop.style.top = Math.max(8, Math.round(r.bottom / z + 6)) + 'px';
       }
       var popW = (pop.offsetWidth || 156) * z;
       var left = Math.max(8, Math.min(Math.round(r.left), Math.max(8, vw - popW - 8)));
