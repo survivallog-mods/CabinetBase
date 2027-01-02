@@ -21,8 +21,6 @@ public sealed class CabinetBasePlugin : BasePlugin
     public const string Version = "1.0.0";
 
     private const string LegacyGuid = LegacyCfgReader.LegacyGuid;
-    private const string ExpandScrollGuid = "com.local.survivallog.storageexpandscroll";
-    private const string ExpandFreeGuid = "com.local.survivallog.storageexpandfree";
 
     internal static new ManualLogSource Log;
 
@@ -37,7 +35,6 @@ public sealed class CabinetBasePlugin : BasePlugin
 
     internal static volatile bool Rerun = true;
     internal static volatile bool LegacyConflict;
-    internal static volatile bool LegacyHeightNeedsExpand;
 
     internal static bool IsActive => Enabled != null && Enabled.Value && !LegacyConflict;
 
@@ -92,7 +89,13 @@ public sealed class CabinetBasePlugin : BasePlugin
 
         var legacyMap = ReadLegacyConfig();
         TryMigrateFromLegacy(legacyMap);
-        RefreshEnvironmentStatus(legacyMap);
+        RefreshEnvironmentStatus();
+
+        if (!Enabled.Value || LegacyConflict)
+        {
+            Log.LogWarning($"[CabinetBase] 已待机（Enabled={Enabled.Value}, LegacyConflict={LegacyConflict}）");
+            return;
+        }
 
         CabinetBaseBridge.Install();
         if (!ClassInjector.IsTypeRegisteredInIl2Cpp<CabinetBaseTicker>())
@@ -103,13 +106,6 @@ public sealed class CabinetBasePlugin : BasePlugin
 
         WelcomeTip.Install(Log);
 
-        if (!Enabled.Value || LegacyConflict)
-        {
-            Log.LogWarning($"[CabinetBase] 已待机（Enabled={Enabled.Value}, LegacyConflict={LegacyConflict}）");
-            return;
-        }
-
-        InstallRuntimeHooks();
         Log.LogInfo("[CabinetBase] loaded v" + Version);
     }
 
@@ -135,19 +131,6 @@ public sealed class CabinetBasePlugin : BasePlugin
             if (!SceneTagMatcher.Parse(SceneRuleRaw(CraftSourceScenes[i])).IsOfficialDefault)
                 return true;
         return false;
-    }
-
-    internal static (string Id, string Level, string Title, string Body)? GetMainMenuNotice()
-    {
-        if (LegacyConflict)
-            return ("legacy-conflict", "red",
-                "检测到旧版「更好的储物系统」仍在运行",
-                "基础·储物柜直达（CabinetBase）已自动待机以避免冲突。正确切换顺序：① 装好所需新包（暂不进档）→ ② 在 Mod 管理中心停用或卸载旧版「更好的储物系统」→ ③ 重启游戏后再读档。");
-        if (LegacyHeightNeedsExpand)
-            return ("legacy-height", "orange",
-                "读档前提醒：原存档曾调整过柜子/背包高度",
-                "检测到旧版配置开启过扩容高度，但当前未安装新的扩容包（扩容 A·固定列宽 或 扩容 B·自由尺寸）。直接读档可能导致超格物品掉在地上，建议先在 Mod 管理中心安装扩容包并重启后再读档。");
-        return null;
     }
 
     private static Dictionary<string, string> ReadLegacyConfig()
@@ -182,17 +165,9 @@ public sealed class CabinetBasePlugin : BasePlugin
         catch (Exception e) { Log.LogWarning("[CabinetBase] 旧版配置迁移异常: " + e.Message); }
     }
 
-    internal static void RefreshEnvironmentStatus(Dictionary<string, string> legacy = null)
+    internal static void RefreshEnvironmentStatus()
     {
         LegacyConflict = DetectLegacyPluginRunning();
-        if (LegacyConflict)
-        {
-            LegacyHeightNeedsExpand = false;
-            return;
-        }
-        legacy ??= ReadLegacyConfig();
-        bool hasLegacyHeight = LegacyCfgReader.HasLegacyHeights(legacy);
-        LegacyHeightNeedsExpand = hasLegacyHeight && !HasExpansionPluginLoaded();
     }
 
     private static bool DetectLegacyPluginRunning()
@@ -212,17 +187,6 @@ public sealed class CabinetBasePlugin : BasePlugin
         }
         catch { return false; }
     }
-
-    private static bool HasExpansionPluginLoaded()
-    {
-        try
-        {
-            var plugins = IL2CPPChainloader.Instance?.Plugins;
-            if (plugins == null) return false;
-            return plugins.ContainsKey(ExpandScrollGuid) || plugins.ContainsKey(ExpandFreeGuid);
-        }
-        catch { return false; }
-    }
 }
 
 internal sealed class CabinetBaseTicker : MonoBehaviour
@@ -231,7 +195,7 @@ internal sealed class CabinetBaseTicker : MonoBehaviour
     public CabinetBaseTicker() { }
 
     private float _fastCheck;
-    private float _envCheck;
+    private float _envCheck = 2f;
     private string _lastOpenPage;
     private GameCore.HotUpdate.Battle.Logic.BattleLogicWorld _lastWorld;
 
@@ -249,8 +213,7 @@ internal sealed class CabinetBaseTicker : MonoBehaviour
             if (!CabinetBasePlugin.IsActive)
             {
                 CraftSourceInjector.RemoveAll();
-                _fastCheck += Time.unscaledDeltaTime;
-                if (_fastCheck >= 0.5f) { _fastCheck = 0f; CabinetBaseUi.Tick(); }
+                CabinetBaseUi.DeactivateIfInjected();
                 return;
             }
 

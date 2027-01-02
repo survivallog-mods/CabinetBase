@@ -1,4 +1,4 @@
-/* CabinetBase 轻量页面样式（严格 .cb-* / #cb_notice 作用域，零污染官方样式） */
+/* CabinetBase 轻量页面样式（严格 .cb-* 作用域，零污染官方样式） */
 #paneMine.cb-has-flt {
   position: relative;
 }
@@ -138,70 +138,4 @@
 }
 .tb .cb-flt-wrap {
   margin-right: 6px;
-}
-
-/* 主菜单顶部可关闭提示横幅 */
-#cb_notice {
-  position: fixed;
-  top: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(680px, 88vw);
-  z-index: 2147483000;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: rgba(18, 21, 30, 0.96);
-  border: 1px solid rgba(251, 146, 60, 0.55);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.72);
-  color: #f1f3f8;
-  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
-  line-height: 1.55;
-}
-#cb_notice.cb-n-red {
-  border-color: rgba(248, 113, 113, 0.65);
-  background: rgba(34, 16, 20, 0.96);
-}
-#cb_notice .cb-n-ic {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
-  margin-top: 2px;
-  color: #fb923c;
-}
-#cb_notice.cb-n-red .cb-n-ic {
-  color: #f87171;
-}
-#cb_notice .cb-n-bd {
-  flex: 1;
-  min-width: 0;
-}
-#cb_notice .cb-n-tt {
-  font-size: 13.5px;
-  font-weight: 700;
-  margin-bottom: 3px;
-}
-#cb_notice .cb-n-tx {
-  font-size: 12.5px;
-  color: #cbd2e1;
-}
-#cb_notice .cb-n-x {
-  flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: transparent;
-  color: #a6b0c4;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-}
-#cb_notice .cb-n-x:hover {
-  border-color: rgba(248, 113, 113, 0.55);
-  color: #f87171;
 }

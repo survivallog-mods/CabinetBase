@@ -12,7 +12,7 @@ namespace SurvivalLog.CabinetBase;
 /// <summary>
 /// 轻量 UI 注入与数据通道（零容器壳、零官方 DOM 搬移）：
 /// - 注入 cabinetbase.page.js + cabinetbase.css；
-/// - 推送标签库 / 筛选状态 / 主菜单冲突与扩容提醒；
+/// - 推送标签库 / 筛选状态；
 /// - 推送 DroneHub 权威页签数组（__CABBASE_TABS__）；
 /// - 接收并主线程执行 setFilter 命令。
 /// </summary>
@@ -20,7 +20,8 @@ internal static class CabinetBaseUi
 {
     private static string _bootstrap;
     private static volatile bool _ready;
-    private static Vuplex.WebView.IWebView _lastWeb;
+    private static bool _injected;
+    private static IntPtr _lastWebPtr;
     private static string _lastMetaJson = "";
     private static string _lastDroneTabs = "";
     private static int _droneTabsRev;
@@ -31,6 +32,7 @@ internal static class CabinetBaseUi
     internal static void OnRootReloaded()
     {
         _ready = false;
+        _injected = false;
         _lastMetaJson = "";
         _lastDroneTabs = "";
     }
@@ -51,20 +53,48 @@ internal static class CabinetBaseUi
 
     internal static void Tick()
     {
+        if (!CabinetBasePlugin.IsActive)
+        {
+            DeactivateIfInjected();
+            return;
+        }
+
         PumpCommands();
         var web = GetWebView();
         if (web == null) return;
 
-        if (!ReferenceEquals(web, _lastWeb))
+        IntPtr ptr = web.Pointer;
+        if (ptr != _lastWebPtr)
         {
-            _lastWeb = web;
+            _lastWebPtr = ptr;
             _ready = false;
+            _injected = false;
             _lastMetaJson = "";
             _lastDroneTabs = "";
         }
 
         EnsureBootstrap(web);
         if (_ready) PushMetaIfChanged(web);
+    }
+
+    internal static void DeactivateIfInjected()
+    {
+        if (!_injected) return;
+        var web = GetWebView();
+        if (web == null) return;
+
+        IntPtr ptr = web.Pointer;
+        if (ptr != _lastWebPtr)
+        {
+            _lastWebPtr = ptr;
+            _ready = false;
+            _injected = false;
+            _lastMetaJson = "";
+            _lastDroneTabs = "";
+            return;
+        }
+
+        PushMetaIfChanged(web);
     }
 
     internal static void PushDroneTabs(ObservableCollections.ObservableList<Data_Web_DroneHub_BagTab> tabs)
@@ -146,6 +176,7 @@ internal static class CabinetBaseUi
             _bootstrap ??= BuildBootstrap();
             if (string.IsNullOrEmpty(_bootstrap)) return;
             web.ExecuteJavaScript(_bootstrap, null);
+            _injected = true;
         }
         catch (Exception e) { WarnOnce("inject", "脚本注入失败: " + e.Message); }
     }
@@ -207,21 +238,7 @@ internal static class CabinetBaseUi
             _libLogged = true;
             CabinetBasePlugin.Log?.LogInfo($"[CabinetBase.UI] 标签库已就绪（{libCount} 项）");
         }
-        sb.Append(']');
-
-        var notice = CabinetBasePlugin.GetMainMenuNotice();
-        if (notice != null)
-        {
-            sb.Append(",\"notice\":{\"id\":\"").Append(RailJson.Escape(notice.Value.Id))
-              .Append("\",\"level\":\"").Append(RailJson.Escape(notice.Value.Level))
-              .Append("\",\"title\":\"").Append(RailJson.Escape(notice.Value.Title))
-              .Append("\",\"body\":\"").Append(RailJson.Escape(notice.Value.Body)).Append("\"}");
-        }
-        else
-        {
-            sb.Append(",\"notice\":null");
-        }
-        sb.Append('}');
+        sb.Append("]}");
         return sb.ToString();
     }
 

@@ -2,14 +2,12 @@
  * 1. Trade / DroneHub 官方界面直接挂载运行时标签筛选下拉（与场景配置取交集）；
  * 2. DroneHub 页签渲染桥（消费 __CABBASE_TABS__ 直写 State.bagTabs + renderBagTabs）；
  * 3. Trade / DroneHub 零命中空页签栏守卫（保留背包页签，不藏栏）；
- * 4. 全场景官方页签栏活动项自动滚入视口 + Compressor 背包页签钉首位；
- * 5. 主菜单冲突/扩容提醒横幅（可关闭）。
+ * 4. 全场景官方页签栏活动项自动滚入视口 + Compressor 背包页签钉首位。
  */
 (function () {
   if (window.__CABBASE__) return;
 
-  var META = { active: true, filterOn: true, filters: { Trade: '0', DroneHub: '0' }, lib: [], notice: null };
-  var DISMISSED_NOTICE = null;
+  var META = { active: false, filterOn: false, filters: { Trade: '0', DroneHub: '0' }, lib: [] };
   var DRONE_TABS_REV = -1;
 
   var TAB_BAR_SEL = '#bagTabs,.bag-tabs,.left-tabs,.cabinet-tabs';
@@ -234,43 +232,12 @@
     if (window.__CABBASE_FLT__) window.__CABBASE_FLT__.sync(doc, scene, FLT_CTX);
   }
 
-  /* ---- 6. 主菜单冲突/扩容提醒横幅 ---- */
-  function syncMainMenuNotice(doc) {
-    try {
-      var cur = doc.getElementById('cb_notice');
-      var n = META.notice;
-      if (!n || DISMISSED_NOTICE === n.id) {
-        if (cur && cur.parentNode) cur.parentNode.removeChild(cur);
-        return;
-      }
-      if (cur && cur.getAttribute('data-nid') === n.id) return;
-      if (cur && cur.parentNode) cur.parentNode.removeChild(cur);
-      ensureStyle(doc);
-      var box = doc.createElement('div');
-      box.id = 'cb_notice';
-      box.className = n.level === 'red' ? 'cb-n-red' : '';
-      box.setAttribute('data-nid', n.id);
-      box.setAttribute('data-interactive', '');
-      box.innerHTML = '<span class="cb-n-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>'
-        + '<div class="cb-n-bd"><div class="cb-n-tt">' + esc(n.title) + '</div><div class="cb-n-tx">' + esc(n.body) + '</div></div>'
-        + '<button type="button" class="cb-n-x" data-interactive aria-label="\u5173\u95ed" title="\u5173\u95ed">\u00d7</button>';
-      var x = box.querySelector('.cb-n-x');
-      if (x) x.addEventListener('click', function (e) {
-        e.stopPropagation();
-        DISMISSED_NOTICE = n.id;
-        if (box.parentNode) box.parentNode.removeChild(box);
-      });
-      if (doc.body) doc.body.appendChild(box);
-    } catch (e) { }
-  }
-
   /* ---- 主循环 ---- */
   function frameSceneOf(f) {
     var id = f.id || '';
-    if (TAB_SCENES[id] || id === 'MainUI') return id;
+    if (TAB_SCENES[id]) return id;
     try {
       var p = f.contentDocument && f.contentDocument.location ? f.contentDocument.location.pathname : '';
-      if (p.indexOf('/MainUI/') >= 0) return 'MainUI';
       if (p.indexOf('/TradeUI/') >= 0) return 'Trade';
       if (p.indexOf('/DroneHub/') >= 0) return 'DroneHub';
       if (p.indexOf('/Compressor/') >= 0) return 'Compressor';
@@ -286,7 +253,6 @@
       if (!d || !d.body) continue;
       var sc = frameSceneOf(f);
       if (!sc) continue;
-      if (sc === 'MainUI') { syncMainMenuNotice(d); continue; }
       ensureStyle(d);
       if (META.active) {
         armScrollFollow(d);
@@ -302,6 +268,7 @@
           syncFilterButton(d, 'Trade');
         }
       } else {
+        if (sc === 'Trade') syncTradeEmptyTabs(d);
         if (sc === 'Trade' || sc === 'DroneHub') syncFilterButton(d, sc);
       }
     }

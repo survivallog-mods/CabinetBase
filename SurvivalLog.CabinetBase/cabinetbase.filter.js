@@ -152,12 +152,15 @@
 
       var host = null, before = null, useFloat = false;
       if (scene === 'Trade') {
-        host = doc.querySelector('.cols .col .bag-toolbar');
-        if (host) {
-          before = host.firstChild;
-        } else {
-          host = doc.querySelector('.cols .col .col-head');
-          if (!host) { host = doc.querySelector('.cols .col'); useFloat = true; }
+        var leftCol = doc.querySelector('.cols > .col:not(.mid):not(.right)');
+        if (leftCol) {
+          host = leftCol.querySelector('.bag-toolbar');
+          if (host) {
+            before = host.firstChild;
+          } else {
+            host = leftCol.querySelector('.col-head');
+            if (!host) { host = leftCol; useFloat = true; }
+          }
         }
       } else if (scene === 'DroneHub') {
         if (paneMine) {
@@ -165,7 +168,11 @@
           host = paneMine;
         }
       }
-      if (!host) return;
+      if (!host) {
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        if (existingPop && existingPop.parentNode) existingPop.parentNode.removeChild(existingPop);
+        return;
+      }
 
       var wrap = existing;
       var pop = existingPop;
